@@ -1,15 +1,13 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-
 import { rateLimit } from "express-rate-limit";
 
 import { env } from "./config/env.js";
-import healthRoutes from "./health.routes.js";
-import authRoutes from "./modules/auth/auth.routes.js";
-import authTestRoutes from './modules/auth/auth-test.routes.js'
-import usersRoutes from './modules/users/user.routes.js'
+import apiRoutes from "./routes/index.js";
+
 import {
   notFoundHandler,
   errorHandler,
@@ -17,11 +15,8 @@ import {
 
 const app = express();
 
-app.use(cookieParser());
-
+// Security
 app.use(helmet());
-app.use(express.json({ limit: "10kb" }));
-app.use(express.urlencoded({ extended: true }));
 
 app.use(
   cors({
@@ -30,12 +25,12 @@ app.use(
   })
 );
 
-app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/auth-test", authTestRoutes);
-app.use("/api/v1/users", usersRoutes);
+// Request parsing
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
+// API rate limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -45,6 +40,7 @@ const apiLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 
+// Root route
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -52,8 +48,10 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/api/v1/health", healthRoutes);
+// API routes
+app.use("/api/v1", apiRoutes);
 
+// Error handling
 app.use(notFoundHandler);
 app.use(errorHandler);
 
