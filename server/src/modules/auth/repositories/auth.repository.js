@@ -13,6 +13,10 @@ class AuthRepository {
   async findByEmailForLogin(email) {
     return User.findOne({ email }).select("+password");
   }
+
+  async findById(userId) {
+    return User.findById(userId);
+  }
 }
 
 export default new AuthRepository();

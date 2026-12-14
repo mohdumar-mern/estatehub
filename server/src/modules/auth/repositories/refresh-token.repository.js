@@ -33,6 +33,22 @@ class RefreshTokenRepository {
       }
     );
   }
+
+  async consumeActiveByHash(tokenHash) {
+    return RefreshToken.findOneAndUpdate(
+      {
+        tokenHash,
+        revokedAt: null,
+        expiresAt: { $gt: new Date() },
+      },
+      {
+        revokedAt: new Date(),
+      },
+      {
+        new: false,
+      }
+    ).select("+tokenHash");
+  }
 }
 
 export default new RefreshTokenRepository();

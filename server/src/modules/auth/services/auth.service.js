@@ -1,7 +1,6 @@
 
-import { env } from "../../../config/env.js";
 import authRepository from "../repositories/auth.repository.js";
-import jwt from "jsonwebtoken";
+import sessionService from "./session.service.js";
 
 class AuthService {
   async register(userData) {
@@ -39,9 +38,11 @@ class AuthService {
     }
   }
 
-  async login({ email, password }) {
+  
+async login({ email, password }) {
     const user = await authRepository.findByEmailForLogin(email);
   
+    // Same generic error for unknown email and incorrect password.
     if (!user) {
       const error = new Error("Invalid email or password");
       error.statusCode = 401;
@@ -56,34 +57,17 @@ class AuthService {
       throw error;
     }
   
+    // Block suspended accounts.
     if (user.status !== "active") {
       const error = new Error("Your account is suspended");
       error.statusCode = 403;
       throw error;
     }
   
-    const accessToken = jwt.sign(
-      {
-        sub: user._id.toString(),
-        role: user.role,
-      },
-      env.jwtAccessSecret,
-      {
-        expiresIn: env.jwtAccessExpiresIn,
-      }
-    );
-  
-    return {
-      accessToken,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatar,
-      },
-    };
+    // Generate access token and refresh-token session.
+    return await sessionService.createSession(user);
   }
+  
 }
 
 export default new AuthService();
