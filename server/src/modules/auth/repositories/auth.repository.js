@@ -9,6 +9,10 @@ class AuthRepository {
   async createUser(userData) {
     return User.create(userData);
   }
+
+  async findByEmailForLogin(email) {
+    return User.findOne({ email }).select("+password");
+  }
 }
 
 export default new AuthRepository();

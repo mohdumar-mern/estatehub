@@ -1,8 +1,8 @@
 
 import { Router } from "express";
 
-import { register } from "./auth.controller.js";
-import { registerSchema } from "./auth.validation.js";
+import { login, register } from "./auth.controller.js";
+import { loginSchema, registerSchema } from "./auth.validation.js";
 import validateRequest from "./middleware/validateRequest.js";
 
 const router = Router();
@@ -12,5 +12,7 @@ router.post(
   validateRequest(registerSchema),
   register
 );
+
+router.post("/login", validateRequest(loginSchema), login);
 
 export default router;

@@ -24,3 +24,18 @@ export const registerSchema = z.object({
     .enum(["buyer", "owner"])
     .default("buyer"),
 });
+
+
+export const loginSchema = z.object({
+    email: z
+      .string()
+      .trim()
+      .email("Please enter a valid email")
+      .max(254, "Email is too long")
+      .transform((value) => value.toLowerCase()),
+  
+    password: z
+      .string()
+      .min(8, "Password is required")
+      .max(72, "Password is too long"),
+  });
