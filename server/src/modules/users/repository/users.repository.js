@@ -11,7 +11,7 @@ class UsersRepository {
       userId,
       { $set: updates },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
