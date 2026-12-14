@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import authRepository from "../repositories/auth.repository.js";
 import refreshTokenRepository from "../repositories/refresh-token.repository.js";
 import { env } from "../../../config/env.js";
+import AppError from "../../../utils/AppError.js";
 
 const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -63,9 +64,7 @@ class SessionService {
 
   async refreshSession(rawToken) {
     if (!rawToken) {
-      const error = new Error("Refresh token is required");
-      error.statusCode = 401;
-      throw error;
+      throw new AppError("Refresh token is required", 401);
     }
 
     const tokenHash = hashToken(rawToken);
@@ -75,17 +74,13 @@ class SessionService {
       await refreshTokenRepository.consumeActiveByHash(tokenHash);
 
     if (!storedToken) {
-      const error = new Error("Invalid or expired refresh token");
-      error.statusCode = 401;
-      throw error;
+      throw new AppError("Invalid or expired refresh token", 401);
     }
 
     const user = await authRepository.findById(storedToken.user);
 
     if (!user || user.status !== "active") {
-      const error = new Error("Account is not active");
-      error.statusCode = 403;
-      throw error;
+      throw new AppError("Account is not active", 403);
     }
 
     // Issue a new access token and a new refresh token.
