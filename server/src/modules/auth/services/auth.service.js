@@ -1,73 +1,62 @@
 
 import authRepository from "../repositories/auth.repository.js";
 import sessionService from "./session.service.js";
+import AppError from "../../../utils/AppError.js";
 
 class AuthService {
   async register(userData) {
     const { email } = userData;
 
-    // Check whether the email already exists
+    // Check whether the email already exists.
     const existingUser = await authRepository.findByEmail(email);
 
     if (existingUser) {
-      const error = new Error(
-        "An account with this email already exists"
+      throw new AppError(
+        "An account with this email already exists",
+        409
       );
-
-      error.statusCode = 409;
-      throw error;
     }
 
     try {
-      // Create user through repository
+      // Create user through repository.
       const user = await authRepository.createUser(userData);
 
       return user;
     } catch (error) {
-      // Handle duplicate email race condition
+      // Handle duplicate email race condition.
       if (error.code === 11000) {
-        const duplicateError = new Error(
-          "An account with this email already exists"
+        throw new AppError(
+          "An account with this email already exists",
+          409
         );
-
-        duplicateError.statusCode = 409;
-        throw duplicateError;
       }
 
       throw error;
     }
   }
 
-  
-async login({ email, password }) {
+  async login({ email, password }) {
     const user = await authRepository.findByEmailForLogin(email);
-  
+
     // Same generic error for unknown email and incorrect password.
     if (!user) {
-      const error = new Error("Invalid email or password");
-      error.statusCode = 401;
-      throw error;
+      throw new AppError("Invalid email or password", 401);
     }
-  
+
     const isPasswordValid = await user.comparePassword(password);
-  
+
     if (!isPasswordValid) {
-      const error = new Error("Invalid email or password");
-      error.statusCode = 401;
-      throw error;
+      throw new AppError("Invalid email or password", 401);
     }
-  
+
     // Block suspended accounts.
     if (user.status !== "active") {
-      const error = new Error("Your account is suspended");
-      error.statusCode = 403;
-      throw error;
+      throw new AppError("Your account is suspended", 403);
     }
-  
+
     // Generate access token and refresh-token session.
-    return await sessionService.createSession(user);
+    return sessionService.createSession(user);
   }
-  
 }
 
 export default new AuthService();

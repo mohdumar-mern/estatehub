@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
+
 import { rateLimit } from "express-rate-limit";
 
 import { env } from "./config/env.js";
@@ -12,6 +14,8 @@ import {
 } from "./middleware/errorHandler.js";
 
 const app = express();
+
+app.use(cookieParser());
 
 app.use(helmet());
 app.use(express.json({ limit: "10kb" }));
