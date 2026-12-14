@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 
 import { env } from "./config/env.js";
 import healthRoutes from "./health.routes.js";
+import authRoutes from "./modules/auth/auth.routes.js";
 import {
   notFoundHandler,
   errorHandler,
@@ -13,6 +14,8 @@ import {
 const app = express();
 
 app.use(helmet());
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: true }));
 
 app.use(
   cors({
@@ -21,6 +24,7 @@ app.use(
   })
 );
 
+app.use("/api/v1/auth", authRoutes);
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true }));
 

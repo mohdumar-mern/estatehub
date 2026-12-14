@@ -4,7 +4,6 @@ export const notFoundHandler = (req, res) => {
       message: `Route not found: ${req.originalUrl}`,
     });
   };
-  
   export const errorHandler = (err, req, res, next) => {
     const statusCode = err.statusCode || 500;
   
